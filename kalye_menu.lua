@@ -3,6 +3,8 @@
 -- place 84640130995225 · single file · executor Lua
 -- sections: remotes · state · ui · combat · money · player · admin · intel
 
+print("[fsociety] boot · place " .. tostring(game.PlaceId))
+
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -172,11 +174,13 @@ local function fire(key, ...)
 		log("missing remote: " .. key)
 		return
 	end
+	local args = { ... }
+	local argc = select("#", ...)
 	local ok, err = pcall(function()
 		if r:IsA("RemoteFunction") then
-			r:InvokeServer(...)
+			r:InvokeServer(table.unpack(args, 1, argc))
 		else
-			r:FireServer(...)
+			r:FireServer(table.unpack(args, 1, argc))
 		end
 	end)
 	if not ok then
@@ -190,9 +194,11 @@ local function invoke(key, ...)
 		log("missing remote: " .. key)
 		return nil
 	end
+	local args = { ... }
+	local argc = select("#", ...)
 	if not r:IsA("RemoteFunction") then
 		local ok, err = pcall(function()
-			r:FireServer(...)
+			r:FireServer(table.unpack(args, 1, argc))
 		end)
 		if not ok then
 			log(key .. " fire: " .. tostring(err))
@@ -200,7 +206,7 @@ local function invoke(key, ...)
 		return nil
 	end
 	local ok, result = pcall(function()
-		return r:InvokeServer(...)
+		return r:InvokeServer(table.unpack(args, 1, argc))
 	end)
 	if not ok then
 		log(key .. " invoke: " .. tostring(result))
