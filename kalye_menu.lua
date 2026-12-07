@@ -401,7 +401,7 @@ local tabBar = new("Frame", {
 }, main)
 new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
-	Padding = UDim2.fromOffset(4, 0),
+	Padding = UDim.new(0, 4),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, tabBar)
 
@@ -431,7 +431,7 @@ logBox = new("ScrollingFrame", {
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, logFrame)
 new("UIListLayout", {
-	Padding = UDim2.fromOffset(0, 1),
+	Padding = UDim.new(0, 1),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, logBox)
 
@@ -520,7 +520,7 @@ for i, name in ipairs(TABS) do
 		Visible = false,
 	}, content)
 	new("UIListLayout", {
-		Padding = UDim2.fromOffset(0, 5),
+		Padding = UDim.new(0, 5),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, page)
 	new("UIPadding", {
