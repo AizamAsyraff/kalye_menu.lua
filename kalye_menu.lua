@@ -299,9 +299,26 @@ end
 -- ui shell
 -- ============================================================
 
-local pg = LP:WaitForChild("PlayerGui")
+local function menuParent()
+	local ok, hui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and hui then return hui end
+	local ok2, core = pcall(function()
+		return game:GetService("CoreGui")
+	end)
+	if ok2 and core then return core end
+	return LP:WaitForChild("PlayerGui")
+end
+
+local pg = menuParent()
 local oldGui = pg:FindFirstChild("fsociety_menu")
 if oldGui then oldGui:Destroy() end
+local oldPlayerGui = LP:FindFirstChild("PlayerGui")
+if oldPlayerGui then
+	local stale = oldPlayerGui:FindFirstChild("fsociety_menu")
+	if stale then stale:Destroy() end
+end
 
 local gui = new("ScreenGui", {
 	Name = "fsociety_menu",
@@ -309,6 +326,24 @@ local gui = new("ScreenGui", {
 	IgnoreGuiInset = true,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, pg)
+
+gui.DisplayOrder = 9999
+if protectgui then pcall(protectgui, gui) end
+if syn and syn.protect_gui then pcall(syn.protect_gui, gui) end
+
+log("stage 1/3 ui shell · parent " .. tostring(pg))
+log("executor: " .. tostring((identifyexecutor and identifyexecutor()) or "unknown"))
+
+task.spawn(function()
+	while gui and (gui.Parent ~= nil or gui:IsDescendantOf(game)) do
+		if gui.Parent == nil then
+			pcall(function()
+				gui.Parent = pg
+			end)
+		end
+		task.wait(2)
+	end
+end)
 
 local main = new("Frame", {
 	Size = UDim2.fromOffset(580, 470),
@@ -489,6 +524,8 @@ for i, name in ipairs(TABS) do
 	}, page)
 	pages[name] = page
 end
+
+log("stage 2/3 tabs built · " .. tostring(#TABS) .. " pages")
 
 -- ============================================================
 -- row builders
@@ -1266,3 +1303,7 @@ end)
 
 log("room open · table set · RightShift hides menu")
 log("hit aura -> probe radius first · damage field is a guess, walk it up")
+log("stage 3/3 menu live")
+
+
+
